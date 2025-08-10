@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <title>Гра з алфавітом</title>
+</head>
+<body>
+  <h1>Гра: слова з алфавіту</h1>
+
+  <div id="settings" class="panel">
+    <h2>Налаштування гри</h2>
+    <label>Тема гри:
+      <input id="game-topic" type="text" placeholder="Наприклад, Фрукти">
+    </label>
+    <label>Кількість гравців:
+      <input id="player-count" type="number" min="1" value="2">
+    </label>
+    <div id="name-inputs"></div>
+    <button id="start-btn">Почати гру</button>
+  </div>
+
+  <div id="game">
+    <div class="container">
+      <div id="players-panel" class="panel-col">
+        <h2>Гравці</h2>
+        <div id="players-list"></div>
+        <div style="margin-top:auto;">Хід: <span id="current-player"></span></div>
+      </div>
+      <div id="center-panel" class="panel-col">
+        <h2 id="display-topic"></h2>
+        <div id="alphabet"></div>
+        <div id="input-area">
+          <input id="word-input" type="text" placeholder="Введіть слово">
+          <button id="submit-word">Відправити</button>
+        </div>
+      </div>
+      <div id="scoreboard-panel" class="panel-col">
+        <h2>Рахунок</h2>
+        <div id="scoreboard"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="results">
+    <h2>Гра завершена!</h2>
+    <div id="final-scores"></div>
+  </div>
+
+  
+</body>
+<script src="script/main.js"></script>
+</html>

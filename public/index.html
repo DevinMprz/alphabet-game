@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Мультиплеєрна гра з алфавітом</title>
+  <style>
+    body { margin: 0; padding: 0; font-family: Arial, sans-serif; background: #f0f8ff; }
+    h1 { text-align: center; margin: 20px 0; color: #343a40; }
+
+    /* Лобі: кнопки вибору */
+    #lobby, #create-room-panel, #join-room-panel {
+      max-width: 400px; margin: 20px auto; background: #fff; border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1); padding: 15px; display: none;
+    }
+    #lobby { display: block; }
+    #lobby button {
+      width: 100%; padding: 10px; font-size: 1em; margin-top: 10px;
+      background: #339af0; border: none; color: #fff; border-radius: 4px;
+      cursor: pointer;
+    }
+    #lobby button:hover { background: #228be6; }
+
+    label { display: flex; flex-direction: column; margin: 10px 0; color: #495057; }
+    input[type="text"], input[type="number"] {
+      padding: 8px; font-size: 1em; border: 2px solid #ced4da; border-radius: 4px;
+      margin-top: 5px;
+    }
+    button.small-cancel {
+      margin-top: 10px; background: #ced4da; color: #495057;
+      width: 100%; padding: 10px; border: none; border-radius: 4px; cursor: pointer;
+    }
+    button.small-cancel:hover { background: #adb5bd; }
+
+    /* Поля виводу коду кімнати */
+    #room-code-container {
+      margin-top: 15px; padding: 10px; background: #e7f5ff; border: 1px solid #74c0fc;
+      border-radius: 4px; word-break: break-all; display: none;
+    }
+
+    /* Головне вікно гри */
+    #game { display: none; max-width: 1000px; margin: 20px auto; padding: 20px; }
+    .container { display: flex; gap: 20px; }
+    .panel-col {
+      background: #fff; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 15px; display: flex; flex-direction: column; align-items: center;
+    }
+    #players-panel { background: #ffe5ec; flex: 1; }
+    #center-panel { background: #eafaf1; flex: 2; }
+    #scoreboard-panel { background: #e5f3ff; flex: 1; }
+    .panel-col h2 { margin-top: 0; color: #495057; }
+
+    #alphabet { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin: 10px 0; }
+    .letter {
+      width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;
+      background: #74c0fc; color: #fff; font-weight: bold; border-radius: 4px; user-select: none;
+    }
+    .letter.removed { background: #dee2e6; color: #adb5bd; }
+
+    #input-area { display: flex; gap: 10px; width: 100%; margin-top: 15px; }
+    #input-area input {
+      flex: 1; padding: 8px; font-size: 1em; border: 2px solid #ced4da; border-radius: 4px;
+    }
+    #input-area button {
+      padding: 8px 16px; font-size: 1em; background: #51cf66; border: none;
+      color: #fff; border-radius: 4px; cursor: pointer;
+    }
+    #input-area button:hover { background: #40c057; }
+
+    #players-list div, #scoreboard div, #final-scores div { margin: 8px 0; font-size: 1em; }
+    #current-player { font-weight: bold; color: #212529; }
+
+    #results {
+      display: none; max-width: 400px; margin: 40px auto; padding: 20px; background: #fff;
+      border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center;
+    }
+    #results h2 { margin-top: 0; color: #343a40; }
+  </style>
+</head>
+<body>
+  <h1>Мультиплеєрна гра: слова з алфавіту</h1>
+
+  <!-- 1) Лобі: Створити кімнату чи приєднатися -->
+  <div id="lobby">
+    <button id="btn-create-room">Створити нову кімнату</button>
+    <button id="btn-join-room">Приєднатися до існуючої кімнати</button>
+  </div>
+
+  <!-- 2) Панель створення кімнати -->
+  <div id="create-room-panel" class="panel">
+    <h2>Налаштування нової гри</h2>
+    <label>
+      Тема гри:
+      <input id="new-topic" type="text" placeholder="Наприклад, Фрукти" />
+    </label>
+    <label>
+      Кількість гравців:
+      <input id="new-player-count" type="number" min="1" value="2" />
+    </label>
+    <div id="new-name-inputs"></div>
+    <button id="btn-new-start">Почати гру</button>
+    <button id="btn-new-cancel" class="small-cancel">Скасувати</button>
+    <!-- Поле для виведення коду кімнати -->
+    <div id="room-code-container"></div>
+    <div id="info-new-create" style="color:red; margin-top:10px;"></div>
+  </div>
+
+  <!-- 3) Панель приєднання до існуючої кімнати -->
+  <div id="join-room-panel" class="panel">
+    <h2>Приєднатися до кімнати</h2>
+    <label>
+      Код кімнати:
+      <input id="join-room-id" type="text" placeholder="Наприклад, 4F7X9A" />
+    </label>
+    <label>
+      Ваше ім'я:
+      <input id="join-player-name" type="text" placeholder="Ваше ім’я" />
+    </label>
+    <button id="btn-join-start">Приєднатися</button>
+    <button id="btn-join-cancel" class="small-cancel">Скасувати</button>
+    <div id="info-join" style="color:red; margin-top:10px;"></div>
+  </div>
+
+  <!-- 4) Головне вікно гри -->
+  <div id="game">
+    <div class="container">
+      <div id="players-panel" class="panel-col">
+        <h2>Гравці</h2>
+        <div id="players-list"></div>
+        <div style="margin-top:auto;">Хід: <span id="current-player"></span></div>
+      </div>
+      <div id="center-panel" class="panel-col">
+        <h2 id="display-topic"></h2>
+        <div id="alphabet"></div>
+        <div id="input-area">
+          <input id="word-input" type="text" placeholder="Введіть слово" />
+          <button id="submit-word">Відправити</button>
+        </div>
+      </div>
+      <div id="scoreboard-panel" class="panel-col">
+        <h2>Рахунок</h2>
+        <div id="scoreboard"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5) Екран результатів -->
+  <div id="results">
+    <h2>Гра завершена!</h2>
+    <div id="final-scores"></div>
+  </div>
+
+  <!-- Підключаємо Socket.io -->
+  <script src="/socket.io/socket.io.js"></script>
+  <!-- Підключаємо клієнтський JS -->
+  <script src="client.js"></script>
+</body>
+</html>
